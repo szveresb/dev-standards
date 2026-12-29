@@ -1,0 +1,74 @@
+name: Reusable Quality Gate
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js major version
+        required: false
+        type: string
+        default: '20'
+      quality-command:
+        description: Repository quality command executed in Node mode
+        required: false
+        type: string
+        default: 'npm run quality'
+      run-audit:
+        description: Run npm audit vulnerability scan
+        required: false
+        type: boolean
+        default: true
+      audit-level:
+        description: Minimum severity threshold for npm audit
+        required: false
+        type: string
+        default: 'high'
+      use-docker:
+        description: Run quality gate inside Docker Compose instead of direct Node
+        required: false
+        type: boolean
+        default: false
+      docker-compose-file:
+        description: Docker Compose file when use-docker is true
+        required: false
+        type: string
+        default: 'docker-compose.ci.yml'
+      docker-service:
+        description: Docker Compose service name when use-docker is true
+        required: false
+        type: string
+        default: 'gate'
+
+jobs:
+  quality:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Dockerized Quality Gate
+        if: ${{ inputs.use-docker }}
+        run: |
+          docker compose -f "${{ inputs.docker-compose-file }}" run --rm "${{ inputs.docker-service }}"
+
+      - name: Setup Node.js
+        if: ${{ !inputs.use-docker }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+
+      - name: Install Dependencies
+        if: ${{ !inputs.use-docker }}
+        run: npm ci
+
+      - name: Run Quality Command
+        if: ${{ !inputs.use-docker }}
+        run: ${{ inputs.quality-command }}
+
+      - name: Dependency Vulnerability Audit
+        if: ${{ !inputs.use-docker && inputs.run-audit }}
+        run: npm audit --omit=dev --audit-level=${{ inputs.audit-level }}

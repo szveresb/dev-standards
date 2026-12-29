@@ -1,0 +1,16 @@
+name: Quality Gate
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  gate:
+    uses: szveresb/dev-standards/.github/workflows/quality-gate.yml@v1
+    with:
+      quality-command: 'npm run quality'
+      run-audit: true

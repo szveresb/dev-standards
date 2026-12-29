@@ -1,0 +1,46 @@
+{
+  "name": "@szveresb/dev-standards",
+  "version": "1.0.0",
+  "description": "Shared deterministic ESLint, TypeScript, GitHub Actions CI, and minimal starter templates across personal repositories.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./eslint/react-vite": "./eslint/react-vite.mjs",
+    "./tsconfig/react-vite.json": "./tsconfig/react-vite.json",
+    "./tsconfig/react-vite-ratchet.json": "./tsconfig/react-vite-ratchet.json"
+  },
+  "bin": {
+    "dev-standards-lint-diff": "./bin/lint-diff.mjs",
+    "dev-standards-bootstrap": "./bin/bootstrap-repo.mjs"
+  },
+  "files": [
+    "bin/",
+    "eslint/",
+    "templates/",
+    "tsconfig/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test",
+    "quality": "npm test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "peerDependencies": {
+    "@eslint/js": ">=9.0.0",
+    "eslint": ">=9.0.0",
+    "eslint-plugin-react-hooks": ">=5.0.0",
+    "eslint-plugin-react-refresh": ">=0.4.0",
+    "globals": ">=15.0.0",
+    "typescript-eslint": ">=8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@eslint/js": { "optional": true },
+    "eslint": { "optional": true },
+    "eslint-plugin-react-hooks": { "optional": true },
+    "eslint-plugin-react-refresh": { "optional": true },
+    "globals": { "optional": true },
+    "typescript-eslint": { "optional": true }
+  }
+}
