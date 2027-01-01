@@ -1,6 +1,6 @@
 # @szveresb/dev-standards
 
-**Updated:** 12/29/2026; 11:53:36; Europe/Budapest
+**Updated:** 01/01/2027; 10:19:33; Europe/Budapest
 
 Shared deterministic engineering standards for personal repositories: one ESLint preset, two TypeScript base configs, one reusable GitHub Actions CI (Continuous Integration) workflow, a changed-files strict linter, and minimal starter templates. Updating a rule once here propagates across every subscribed repository without editing dozens of `AGENTS.md` files.
 
@@ -26,9 +26,9 @@ After publishing `main`, create tag `v1` (or `v1.0.0`) on GitHub so consuming re
 
 ## Adopting in Any Repository (On-Touch)
 
-1. Install as a dev dependency:
+1. Install as a dev dependency using the HTTPS tarball URL (works in Alpine Docker `npm ci` without a `git` binary):
    ```bash
-   npm install -D github:szveresb/dev-standards#v1
+   npm install -D https://github.com/szveresb/dev-standards/archive/refs/tags/v1.0.1.tar.gz
    ```
 2. Replace `eslint.config.js` with 4 lines (or run `npx dev-standards-bootstrap --target .` for a new repo):
    ```js

@@ -1,6 +1,6 @@
 {
   "name": "@szveresb/dev-standards",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Shared deterministic ESLint, TypeScript, GitHub Actions CI, and minimal starter templates across personal repositories.",
   "type": "module",
   "license": "MIT",

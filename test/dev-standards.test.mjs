@@ -14,6 +14,7 @@ import {
   buildStrictDiffEslintArgs,
   collectChangedProductionFiles,
   isProductionTsFile,
+  resolveEslintRunner,
   resolveGitBin,
 } from '../bin/lint-diff.mjs';
 import { bootstrapRepository } from '../bin/bootstrap-repo.mjs';
@@ -136,6 +137,22 @@ test('bootstrapRepository creates starter files without overwriting existing fil
     const forcedPass = bootstrapRepository(tempDir, { force: true });
     assert.equal(forcedPass[0].status, 'overwritten');
     assert.match(readFileSync(join(tempDir, 'AGENTS.md'), 'utf8'), /GEMINI\.md/);
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('resolveEslintRunner prefers local node_modules/eslint/bin/eslint.js via process.execPath (Windows EINVAL safe)', () => {
+  const tempDir = mkdtempSync(join(tmpdir(), 'dev-standards-eslint-bin-'));
+  try {
+    const fakeBin = join(tempDir, 'node_modules/eslint/bin/eslint.js');
+    mkdirSync(dirname(fakeBin), { recursive: true });
+    writeFileSync(fakeBin, '// fake eslint\n');
+
+    const runner = resolveEslintRunner(tempDir);
+    assert.equal(runner.cmd, process.execPath);
+    assert.equal(runner.shell, false);
+    assert.equal(runner.prefixArgs[0], resolve(fakeBin));
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }

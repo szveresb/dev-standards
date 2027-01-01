@@ -121,6 +121,14 @@ function parseArgs(argv) {
   return opts;
 }
 
+export function resolveEslintRunner(cwd) {
+  const localEslintJs = resolve(cwd, 'node_modules/eslint/bin/eslint.js');
+  if (existsSync(localEslintJs)) {
+    return { cmd: process.execPath, prefixArgs: [localEslintJs], shell: false };
+  }
+  return { cmd: 'npx', prefixArgs: ['eslint'], shell: process.platform === 'win32' };
+}
+
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   const files = collectChangedProductionFiles(opts.cwd, opts.base);
@@ -135,11 +143,15 @@ function main() {
     return;
   }
 
-  const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  const result = spawnSync(npxCmd, ['eslint', ...eslintArgs], {
+  const runner = resolveEslintRunner(opts.cwd);
+  const result = spawnSync(runner.cmd, [...runner.prefixArgs, ...eslintArgs], {
     cwd: opts.cwd,
     stdio: 'inherit',
+    shell: runner.shell,
   });
+  if (result.error) {
+    console.error(`dev-standards-lint-diff failed to spawn ESLint: ${result.error.message}`);
+  }
   process.exitCode = result.status ?? 1;
 }
 
